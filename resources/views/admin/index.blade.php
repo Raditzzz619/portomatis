@@ -1,7 +1,7 @@
 @extends('layouts.account')
 @section('title', 'Dashboard admin')
 @section('content')
-<div class="admin-heading"><div><span class="account-eyebrow">RUANG ADMINISTRATOR</span><h1>Aktivitas & pengguna</h1><p>Memahami penggunaan Portomatis dan perkembangan portofolio pengguna.</p></div><a class="account-button secondary" href="{{ route('admin.index', request()->only('q')) }}">Perbarui data &circlearrowright;</a></div>
+<div class="admin-heading"><div><span class="account-eyebrow">RUANG ADMINISTRATOR</span><h1>Aktivitas & pengguna</h1><p>Memahami penggunaan Portomatis dan perkembangan portofolio pengguna.</p></div><a class="account-button secondary" href="{{ route('admin.index', request()->only('q')) }}">Perbarui data</a></div>
 <div class="admin-summary"><span><strong>{{ $totals['users'] }}</strong> pengguna terdaftar</span><span><strong>{{ $totals['portfolios'] }}</strong> portofolio tersimpan</span><span><strong>{{ $totals['completed'] }}</strong> sudah mencapai pratinjau</span><span class="online-dot"><strong>{{ $online }}</strong> aktif dalam 5 menit terakhir</span></div>
 <section aria-labelledby="stats-title"><h2 id="stats-title" class="section-title">Pengguna aktif unik</h2><div class="stats-grid">
     @foreach($stats as $label => $count)<article class="account-card stat"><span>{{ $label }}</span><strong>{{ $count }}</strong><small>pengguna</small></article>@endforeach

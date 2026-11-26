@@ -1,5 +1,6 @@
 @php
     $personal = old('personal', $draft['personal'] ?? []);
+    $template = \App\Http\Controllers\BuilderController::TEMPLATES[$draft['template'] ?? 'minimalist'];
     $domicileProvinces = \App\Support\DomicileRegions::provinces();
     $savedDomicile = $personal['location'] ?? '';
     $knownDomiciles = collect($domicileProvinces)->flatMap(fn ($province) => array_map(fn ($regency) => \App\Support\DomicileRegions::label($province, $regency), $province['regencies']));
@@ -22,7 +23,7 @@
         </div>
     </div>
     <div class="field-grid">
-        @foreach(['name' => ['Nama lengkap', 'Nama Anda', true], 'role' => ['Profesi / bidang', 'Contoh: Product Designer', true], 'email' => ['Email', 'nama@email.com', false], 'phone' => ['Nomor telepon', 'Contoh: +62 812 3456 7890', false], 'website' => ['Website (opsional)', 'https://website-anda.com', false], 'linkedin' => ['LinkedIn (opsional)', 'https://www.linkedin.com/in/nama-anda', false]] as $key => [$label, $placeholder, $required])
+        @foreach(['name' => ['Nama lengkap', 'Nama Anda', true], 'role' => [$template['role_label'], $template['role_placeholder'], true], 'email' => ['Email', 'nama@email.com', false], 'phone' => ['Nomor telepon', 'Contoh: +62 812 3456 7890', false], 'website' => ['Website / tautan karya (opsional)', 'https://website-anda.com', false], 'linkedin' => ['LinkedIn (opsional)', 'https://www.linkedin.com/in/nama-anda', false]] as $key => [$label, $placeholder, $required])
             <div class="field"><label for="personal-{{ $key }}">{{ $label }}{{ $required ? ' *' : '' }}</label><input id="personal-{{ $key }}" name="personal[{{ $key }}]" type="{{ $key === 'email' ? 'email' : (in_array($key, ['website','linkedin']) ? 'url' : ($key === 'phone' ? 'tel' : 'text')) }}" value="{{ $personal[$key] ?? '' }}" placeholder="{{ $placeholder }}" maxlength="{{ $key === 'name' ? 100 : ($key === 'role' || $key === 'location' ? 120 : ($key === 'phone' ? 40 : ($key === 'email' ? 255 : 2048))) }}" @required($required) @if($errors->has('personal.'.$key)) aria-invalid="true" aria-describedby="error-{{ $key }}" @endif>
             @error('personal.'.$key)<span class="field-error" id="error-{{ $key }}">{{ $message }}</span>@enderror</div>
         @endforeach
@@ -74,7 +75,23 @@
             <noscript><p class="field-help">Pilih kabupaten/kota dari daftar yang dikelompokkan menurut provinsi. GPS tersedia ketika JavaScript diaktifkan.</p></noscript>
             <script type="application/json" data-domicile-data>{!! json_encode($domicileProvinces, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
         </fieldset>
-        <div class="field full"><label for="personal-bio">Tentang Anda</label><textarea id="personal-bio" name="personal[bio]" rows="5" maxlength="2000" placeholder="Ceritakan bidang yang Anda tekuni, cara Anda bekerja, dan apa yang ingin Anda capai.">{{ $personal['bio'] ?? '' }}</textarea><span class="field-help">Tuliskan perkenalan singkat dengan bahasa Anda sendiri. Maksimal 2.000 karakter.</span></div>
+        <div class="field full"><label for="personal-bio">Tentang Anda</label><textarea id="personal-bio" name="personal[bio]" rows="5" maxlength="2000" placeholder="{{ $template['bio_placeholder'] ?? 'Ceritakan bidang yang Anda tekuni, cara Anda bekerja, dan apa yang ingin Anda capai.' }}">{{ $personal['bio'] ?? '' }}</textarea><span class="field-help">Tuliskan perkenalan singkat dengan bahasa Anda sendiri. Maksimal 2.000 karakter.</span></div>
+        <div class="template-details field full">
+            <div><h3>{{ $template['details_heading'] }}</h3><p class="field-help">Isian berikut disesuaikan dengan template pilihan dan boleh dikosongkan.</p></div>
+            <div class="field-grid">
+                @foreach($template['details'] as $key => $detail)
+                    <div class="field {{ !empty($detail['multiline']) ? 'full' : '' }}">
+                        <label for="personal-details-{{ $key }}">{{ $detail['label'] }}</label>
+                        @if(!empty($detail['multiline']))
+                            <textarea id="personal-details-{{ $key }}" name="personal[details][{{ $key }}]" rows="3" maxlength="500" placeholder="{{ $detail['placeholder'] }}">{{ $personal['details'][$key] ?? '' }}</textarea>
+                        @else
+                            <input id="personal-details-{{ $key }}" name="personal[details][{{ $key }}]" type="text" maxlength="500" placeholder="{{ $detail['placeholder'] }}" value="{{ $personal['details'][$key] ?? '' }}">
+                        @endif
+                        @error('personal.details.'.$key)<span class="field-error">{{ $message }}</span>@enderror
+                    </div>
+                @endforeach
+            </div>
+        </div>
     </div>
 </section>
 <div class="help-card"><strong>Bagikan informasi yang nyaman Anda tampilkan.</strong><p>Email, nomor telepon, dan informasi lain yang Anda isi akan terlihat di hasil unduhan dan tautan publik saat dipublikasikan.</p></div>

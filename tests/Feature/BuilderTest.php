@@ -63,6 +63,60 @@ class BuilderTest extends TestCase
         }
     }
 
+    public function test_template_specific_details_are_saved_and_shown_in_the_export(): void
+    {
+        foreach (\App\Http\Controllers\BuilderController::TEMPLATES as $key => $template) {
+            $detailKey = array_key_first($template['details']);
+            $this->withSession(['builder.draft' => ['template' => $key]])
+                ->get('/builder/personal')->assertOk()
+                ->assertSee($template['details'][$detailKey]['label'])
+                ->assertSee('name="personal[details]['.$detailKey.']"', false);
+        }
+
+        $this->withSession(['builder.draft' => ['template' => 'product']])
+            ->get('/builder/personal')->assertOk()
+            ->assertSee('Platform utama')
+            ->assertSee('name="personal[details][platforms]"', false)
+            ->assertSee('Kampanye & case study');
+
+        $this->withSession(['builder.draft' => ['template' => 'product']])
+            ->post('/builder/personal', [
+                'personal' => [
+                    'name' => 'Ayu Tan',
+                    'role' => 'Social Media Manager',
+                    'details' => [
+                        'platforms' => 'Instagram, TikTok',
+                        'audience' => 'Brand kecantikan',
+                        'growth' => 'Engagement naik 35%',
+                    ],
+                ],
+            ])->assertRedirect('/builder/experience')
+            ->assertSessionHas('builder.draft.personal.details.platforms', 'Instagram, TikTok');
+
+        $this->post('/builder/projects', [
+            'skills' => 'Strategi konten, Analitik',
+            'projects' => [['title' => 'Kampanye peluncuran']],
+        ])->assertRedirect('/builder/preview');
+
+        $this->get('/builder/download')->assertOk()
+            ->assertSee('Platform utama')
+            ->assertSee('Instagram, TikTok')
+            ->assertSee('Kampanye & case study');
+
+        $pdfHtml = app(\App\Services\PortfolioPdf::class)->html([
+            'template' => 'product',
+            'personal' => [
+                'name' => 'Ayu Tan',
+                'role' => 'Social Media Manager',
+                'details' => ['platforms' => 'Instagram, TikTok'],
+            ],
+            'projects' => [['title' => 'Kampanye peluncuran']],
+        ]);
+        $this->assertStringContainsString('Profil &amp; jangkauan', $pdfHtml);
+        $this->assertStringContainsString('Kampanye &amp; case study', $pdfHtml);
+        $this->assertStringContainsString('Instagram, TikTok', $pdfHtml);
+    }
+
     public function test_profile_photo_is_exported_preserved_and_removable(): void
     {
         $image = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aC1sAAAAASUVORK5CYII=');

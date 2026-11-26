@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Models\BuilderPortfolio;
+use App\Models\Portfolio;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -50,6 +51,20 @@ class AccountsAndAdminTest extends TestCase
         $this->seed();
         $this->assertTrue(Hash::check('different123', $admin->fresh()->password));
         $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_portfolio_management_pages_use_the_responsive_account_layout(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $portfolio = Portfolio::create(['title' => 'Portfolio responsif', 'description' => 'Contoh deskripsi']);
+        $this->actingAs($admin);
+
+        foreach (['/portfolio', '/portfolio/'.$portfolio->id, '/portfolio/'.$portfolio->id.'/edit'] as $url) {
+            $this->get($url)->assertOk()
+                ->assertSee('<meta name="viewport"', false)
+                ->assertSee('css/account.css')
+                ->assertSee('class="account-main"', false);
+        }
     }
 
     public function test_drafts_survive_logout_email_fields_stay_separate_and_new_users_get_no_previous_data(): void

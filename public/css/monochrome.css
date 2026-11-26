@@ -120,6 +120,15 @@ select,
     transition: background 160ms ease, opacity 160ms ease, scale 160ms ease;
 }
 
+.brand-icon {
+    display: block;
+    width: 36px;
+    height: 36px;
+    border-radius: 0;
+    background: #fff;
+    object-fit: contain;
+}
+
 [data-carousel-prev] {
     left: max(16px, calc((100vw - 1600px) / 2 + 16px));
 }
@@ -251,5 +260,41 @@ select,
 
     .step-progress span {
         transition: none;
+    }
+}
+@media (max-width: 1220px) {
+    .step-carousel {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 12px;
+    }
+
+    .step-panels {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+
+    .step-arrow {
+        position: static;
+        width: 44px;
+        height: 44px;
+        margin-top: 14px;
+        transform: none;
+    }
+
+    [data-carousel-prev] {
+        grid-column: 1;
+        grid-row: 2;
+        justify-self: start;
+    }
+
+    [data-carousel-next] {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+    }
+
+    .step-arrow:hover:not(:disabled) {
+        scale: 1;
     }
 }

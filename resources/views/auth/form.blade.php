@@ -51,7 +51,7 @@
                 </div>
                 <label class="consent"><input name="consent" type="checkbox" value="1" @checked(old('consent')) required><span>Saya setuju data akun, aktivitas penggunaan, dan isi portofolio disimpan serta dapat dilihat admin untuk pengelolaan Portomatis. Isi portofolio menjadi publik hanya jika saya memublikasikannya.</span></label>
             @endif
-            <button class="account-button" type="submit">{{ $register ? 'Buat akun' : 'Masuk' }} <span aria-hidden="true">&rarr;</span></button>
+            <button class="account-button" type="submit">{{ $register ? 'Buat akun' : 'Masuk' }}</button>
         </form>
         <p class="auth-switch">{{ $register ? 'Sudah punya akun?' : 'Belum punya akun?' }} <a href="{{ route($register ? 'login' : 'register') }}">{{ $register ? 'Masuk di sini' : 'Daftar sekarang' }}</a></p>
     </section>

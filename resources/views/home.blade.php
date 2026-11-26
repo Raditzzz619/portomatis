@@ -5,24 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portomatis — Buat Portofolio Profesional</title>
   <meta name="description" content="Buat portofolio profesional dalam hitungan detik dengan Portomatis." />
+  <script>
+    document.documentElement.classList.add('intro-loading');
+    document.documentElement.dataset.introStartedAt = String(performance.now());
+  </script>
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
   <link rel="stylesheet" href="{{ asset('css/account.css') }}">
 </head>
 
 <body>
   <a class="skip-link" href="#main-content">Langsung ke konten</a>
+  <div class="intro-loader" data-intro-loader role="status" aria-live="polite">
+    <div class="intro-loader__content">
+      <img class="intro-loader__logo" src="{{ asset('images/portomatis-logo.png') }}" alt="">
+      <span class="intro-loader__label">Menyiapkan Portomatis</span>
+      <span class="intro-loader__progress" aria-hidden="true"><span></span></span>
+    </div>
+  </div>
 
   <header class="nav">
     <div class="nav-inner">
 
       <a class="brand" href="{{ url('/') }}" aria-label="Portomatis - Beranda">
-        <span class="brand-mark">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>
-            <path d="M8.1 8.1 5 5M15.9 8.1 19 5M8.1 15.9 5 19M15.9 15.9 19 19"/>
-            <circle cx="12" cy="12" r="2.4"/>
-          </svg>
-        </span>
+        <img class="brand-mark" src="{{ asset('images/portomatis-logo.png') }}" alt="">
 
         <span class="brand-name">Portomatis</span>
       </a>
@@ -40,21 +45,71 @@
   <main id="main-content">
 
     <section class="hero">
-      <div class="hero-content">
-
-        <span class="hero-label">PORTOFOLIO PROFESIONAL, TANPA RIBET</span>
-        <h1>
-          Buat Portofolio Profesional<br>
-          dalam <span class="accent">Hitungan Detik</span>
-        </h1>
-        <p>Tampilkan proyek, pengalaman, dan keahlian Anda dalam portofolio yang siap dibagikan.</p>
-
-        <form method="POST" action="{{ route('builder.new') }}">@csrf
-        <button type="submit" class="hero-cta">
-          Buat Portofolio Saya Sekarang
-          <span class="arrow">→</span>
-        </button></form>
-
+      <div class="hero-decorations" aria-hidden="true">
+        <span class="hero-bubble hero-bubble--one"></span>
+        <span class="hero-bubble hero-bubble--two"></span>
+        <span class="hero-bubble hero-bubble--three"></span>
+        <span class="hero-bubble hero-bubble--four"></span>
+        <span class="flying-envelope flying-envelope--one">
+          <svg viewBox="0 0 64 48" fill="none">
+            <rect x="5" y="5" width="54" height="38" rx="8"></rect>
+            <path d="m8 10 24 19 24-19M8 39l17-14m31 14L39 25"></path>
+          </svg>
+        </span>
+        <span class="flying-envelope flying-envelope--two">
+          <svg viewBox="0 0 64 48" fill="none">
+            <rect x="5" y="5" width="54" height="38" rx="8"></rect>
+            <path d="m8 10 24 19 24-19M8 39l17-14m31 14L39 25"></path>
+          </svg>
+        </span>
+      </div>
+      <div class="hero-layout">
+        <div class="hero-content">
+          <span class="hero-label">PORTOFOLIO PROFESIONAL, TANPA RIBET</span>
+          <h1>Buat Portofolio Profesional dalam <span class="accent">Hitungan Detik</span></h1>
+          <p>Tampilkan proyek, pengalaman, dan keahlian Anda dalam portofolio yang siap dibagikan.</p>
+          <form method="POST" action="{{ route('builder.new') }}">@csrf
+            <button type="submit" class="hero-cta">Buat Portofolio Saya Sekarang</button>
+          </form>
+          <div class="hero-highlights" aria-label="Keunggulan Portomatis">
+            <span><i aria-hidden="true">✓</i> 9 template gratis</span>
+            <span><i aria-hidden="true">✓</i> Website dan PDF</span>
+          </div>
+        </div>
+        <div class="hero-showcase" aria-hidden="true">
+          <div class="showcase-window">
+            <div class="showcase-browser-bar">
+              <span class="showcase-browser-dots"><i></i><i></i><i></i></span>
+              <span class="showcase-url">portomatis.id/ayuputri</span>
+              <span class="showcase-live">LIVE</span>
+            </div>
+            <div class="showcase-page">
+              <div class="showcase-site-nav">
+                <strong>AYU PUTRI</strong>
+                <span>PROFIL</span>
+                <span>KARYA</span>
+                <span>KONTAK</span>
+              </div>
+              <div class="showcase-intro">
+                <span class="showcase-avatar">AP</span>
+                <span class="showcase-eyebrow">PRODUCT DESIGNER</span>
+                <strong>Ayu Putri</strong>
+                <p>Mengubah ide menjadi pengalaman digital yang berarti.</p>
+                <span class="showcase-tags"><i>UI/UX</i><i>Branding</i></span>
+              </div>
+              <div class="showcase-work">
+                <div class="showcase-work-heading"><strong>Proyek pilihan</strong><span>01 — 03</span></div>
+                <div class="showcase-projects">
+                  <span class="showcase-project showcase-project--one"><small>01</small><strong>Mobile app</strong></span>
+                  <span class="showcase-project showcase-project--two"><small>02</small><strong>Brand identity</strong></span>
+                  <span class="showcase-project showcase-project--three"><small>03</small><strong>Digital product</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="showcase-float showcase-float--top"><span class="showcase-check">✓</span><span><strong>Siap dibagikan</strong><small>Website + PDF</small></span></div>
+          <div class="showcase-float showcase-float--bottom"><strong>9</strong><span>template gratis</span></div>
+        </div>
       </div>
     </section>
 
@@ -62,6 +117,7 @@
     <section class="steps" id="cara-kerja">
 
       <div class="section-head">
+        <span class="steps-eyebrow">MUDAH DIMULAI</span>
         <h2>
           Dari halaman kosong menjadi<br>
           portofolio siap online
@@ -137,7 +193,6 @@
       <form method="POST" action="{{ route('builder.new') }}">@csrf
       <button type="submit" class="steps-cta">
         Buat Portofolio Saya Sekarang
-        <span class="arrow">→</span>
       </button></form>
 
     </section>
@@ -148,15 +203,7 @@
   <footer>
 
     <div class="footer-brand">
-
-      <span class="brand-mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>
-          <path d="M8.1 8.1 5 5M15.9 8.1 19 5M8.1 15.9 5 19M15.9 15.9 19 19"/>
-          <circle cx="12" cy="12" r="2.4"/>
-        </svg>
-      </span>
-
+      <img class="brand-mark" src="{{ asset('images/portomatis-logo.png') }}" alt="">
       <span>Portomatis</span>
 
     </div>
@@ -164,5 +211,6 @@
     <span class="footer-note">Buat portofolio. Tunjukkan potensi Anda.</span>
   </footer>
 
+  <script src="{{ asset('js/intro-loader.js') }}?v={{ filemtime(public_path('js/intro-loader.js')) }}" defer></script>
 </body>
 </html>

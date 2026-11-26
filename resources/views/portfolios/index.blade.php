@@ -1,63 +1,28 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfolio</title>
-</head>
-<body>
+@extends('layouts.account')
+@section('title', 'Portfolio')
+@section('content')
+<div class="admin-heading">
+    <div><span class="account-eyebrow">PORTOFOLIO TERSIMPAN</span><h1>Daftar Portfolio</h1></div>
+    <a class="account-button" href="{{ route('portfolio.create') }}">Tambah Portfolio</a>
+</div>
 
-    <h1>Daftar Portfolio</h1>
+@if(session('success'))<div class="account-notice" role="status">{{ session('success') }}</div>@endif
 
-    @if (session('success'))
-        <p style="color: green;">
-            {{ session('success') }}
-        </p>
-    @endif
-
-    <a href="{{ route('portfolio.create') }}">+ Tambah Portfolio</a>
-
-    <hr>
-
-    @forelse ($portfolios as $portfolio)
-
+@forelse ($portfolios as $portfolio)
+    <article class="account-card">
         <h2>{{ $portfolio->title }}</h2>
-
         <p>{{ $portfolio->description }}</p>
-
-        <a href="{{ route('portfolio.show', $portfolio->id) }}">
-            Detail
-        </a>
-
-        |
-
-        <a href="{{ route('portfolio.edit', $portfolio->id) }}">
-            Edit
-        </a>
-
-        |
-
-        <form action="{{ route('portfolio.destroy', $portfolio->id) }}"
-              method="POST"
-              style="display: inline;">
-
-            @csrf
-            @method('DELETE')
-
-            <button type="submit"
-                    onclick="return confirm('Yakin ingin menghapus portfolio ini?')">
-                Hapus
-            </button>
-
-        </form>
-
-        <hr>
-
-    @empty
-
-        <p>Belum ada portfolio.</p>
-
-    @endforelse
-
-</body>
-</html>
+        <div class="portfolio-actions">
+            <a class="account-button secondary" href="{{ route('portfolio.show', $portfolio->id) }}">Detail</a>
+            <a class="account-button secondary" href="{{ route('portfolio.edit', $portfolio->id) }}">Edit</a>
+            <form action="{{ route('portfolio.destroy', $portfolio->id) }}" method="POST">
+                @csrf
+                @method('DELETE')
+                <button class="account-button danger" type="submit" onclick="return confirm('Yakin ingin menghapus portfolio ini?')">Hapus</button>
+            </form>
+        </div>
+    </article>
+@empty
+    <div class="account-card empty-state"><h2>Belum ada portfolio.</h2></div>
+@endforelse
+@endsection
