@@ -17,7 +17,7 @@ class AdminController extends Controller
         $timezone = config('app.analytics_timezone');
         $now = now($timezone);
         $active = fn ($start, $end) => UserActivity::whereBetween('created_at', [$start->utc(), $end->utc()])
-            ->whereHas('user', fn ($q) => $q->where('role', 'user'))->distinct()->count('user_id');
+            ->has('user')->distinct()->count('user_id');
         $stats = [
             'Hari ini' => $active($now->copy()->startOfDay(), $now->copy()->endOfDay()),
             'Minggu ini' => $active($now->copy()->startOfWeek(), $now->copy()->endOfWeek()),
@@ -29,7 +29,7 @@ class AdminController extends Controller
             $day = $now->copy()->subDays($days);
             return ['date' => $day->format('d/m'), 'count' => $active($day->copy()->startOfDay(), $day->copy()->endOfDay())];
         });
-        $query = User::where('role', 'user')->withCount('portfolios')
+        $query = User::withCount('portfolios')
             ->withMax('activities', 'created_at')->with(['portfolios' => fn ($q) => $q->latest('updated_at')]);
         if ($search !== '') {
             // Escape LIKE wildcards: a search for '%' must not expose all users.
@@ -48,9 +48,9 @@ class AdminController extends Controller
             });
         }
         $users = $query->latest()->paginate(12)->withQueryString();
-        $totals = ['users' => User::where('role', 'user')->count(), 'portfolios' => BuilderPortfolio::count(),
+        $totals = ['users' => User::count(), 'portfolios' => BuilderPortfolio::count(),
             'completed' => BuilderPortfolio::whereNotNull('completed_at')->count()];
-        $activities = UserActivity::with('user')->whereHas('user', fn ($q) => $q->where('role', 'user'))
+        $activities = UserActivity::with('user')->has('user')
             ->where('action', '!=', 'heartbeat')->latest('id')->limit(12)->get();
 
         return response()->view('admin.index', compact('users', 'search', 'stats', 'online', 'daily', 'totals', 'activities', 'timezone'))
@@ -59,7 +59,6 @@ class AdminController extends Controller
 
     public function show(User $user, PortfolioInsights $insights)
     {
-        abort_unless($user->role === 'user', 404);
         $portfolios = $user->portfolios()->latest('updated_at')->get();
         $reports = $portfolios->mapWithKeys(fn ($p) => [$p->id => $insights->analyze($p->content)]);
         $activities = $user->activities()->latest('id')->paginate(20)->withQueryString();

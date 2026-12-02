@@ -71,8 +71,6 @@ class AuthController extends Controller
 
     private function record(User $user, string $action): void
     {
-        if ($user->role === 'user') {
-            $user->activities()->create(['action' => $action, 'created_at' => now()]);
-        }
+        $user->activities()->create(['action' => $action, 'created_at' => now()]);
     }
 }

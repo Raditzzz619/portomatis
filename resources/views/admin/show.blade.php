@@ -4,6 +4,7 @@
 @php($timezone = config('app.analytics_timezone'))
 <a class="back-link" href="{{ route('admin.index') }}">&larr; Kembali ke dashboard</a>
 <div class="admin-heading"><div><span class="account-eyebrow">DETAIL PENGGUNA</span><h1>{{ $user->name }}</h1><p>Data akun dan isi portofolio disajikan terpisah.</p></div></div>
+<p class="account-muted">Peran akun: {{ $user->role === 'admin' ? 'Admin' : 'Pengguna' }}.</p>
 <section class="account-card"><h2>Data login pengguna</h2><dl class="detail-grid"><div><dt>Nama akun</dt><dd>{{ $user->name }}</dd></div><div><dt>Email login</dt><dd>{{ $user->email }}</dd></div><div><dt>Tanggal registrasi</dt><dd>{{ $user->created_at->timezone($timezone)->format('d/m/Y H:i') }}</dd></div><div><dt>Jumlah portofolio</dt><dd>{{ $portfolios->count() }}</dd></div></dl></section>
 <h2 class="section-title">Data pengguna setelah membuat portofolio</h2>
 @forelse($portfolios as $portfolio)

@@ -10,7 +10,7 @@ class TrackUserActivity
     public function handle(Request $request, Closure $next)
     {
         $response = $next($request);
-        if ($request->user()?->role === 'user' && $response->getStatusCode() < 400) {
+        if ($request->user() && $response->getStatusCode() < 400) {
             $request->user()->activities()->create([
                 'action' => $request->route()->getName(), 'step' => $request->route('step'), 'created_at' => now(),
             ]);

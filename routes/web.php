@@ -16,7 +16,7 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::middleware(['auth', 'role:user'])->group(function () {
+Route::middleware(['auth', 'role:user,admin'])->group(function () {
     Route::post('/activity/heartbeat', [AuthController::class, 'heartbeat'])->middleware('throttle:10,1')->name('activity.heartbeat');
     Route::middleware('activity')->group(function () {
         Route::get('/builder', [BuilderController::class, 'index'])->name('builder');

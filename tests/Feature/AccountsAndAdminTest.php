@@ -45,11 +45,88 @@ class AccountsAndAdminTest extends TestCase
         $this->post('/login', ['email' => $admin->email, 'password' => 'wrong'])->assertSessionHasErrors('email');
         $this->post('/login', ['email' => $admin->email, 'password' => 'admin123'])->assertRedirect('/admin');
         $this->get('/admin')->assertOk()->assertSee('Aktivitas & pengguna', false);
-        $this->get('/builder')->assertForbidden();
+        $this->get('/builder')->assertRedirect('/builder/template');
+        $this->get('/builder/template')->assertOk();
         $admin->update(['password' => 'different123']);
         $this->seed();
         $this->assertTrue(Hash::check('different123', $admin->fresh()->password));
         $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_admin_can_create_export_publish_and_resume_portfolios_with_data_and_activity_in_the_dashboard(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $this->post('/login', ['email' => $admin->email, 'password' => 'admin123'])->assertRedirect('/admin');
+        $this->get('/')->assertOk()->assertSee('Mulai Membuat')->assertSee('Buat Portofolio Saya Sekarang')
+            ->assertSee('Portofolio saya')->assertSee('data-heartbeat="'.route('activity.heartbeat').'"', false);
+        $this->post('/builder/new')->assertRedirect('/builder/template');
+        $portfolio = $admin->portfolios()->sole();
+        $this->get('/builder/template')->assertOk();
+        $this->post('/builder/template', ['template' => 'tech'])->assertRedirect('/builder/personal');
+        $this->post('/builder/personal', ['personal' => [
+            'name' => 'Karya Administrator', 'role' => 'Developer', 'email' => 'admin-portfolio@example.com',
+        ]])->assertRedirect('/builder/experience');
+        $this->post('/builder/experience', [
+            'education' => [['school' => 'Universitas Admin']],
+            'experience' => [['company' => 'Studio Admin', 'role' => 'Developer']],
+        ])->assertRedirect('/builder/projects');
+        $this->post('/builder/projects', [
+            'skills' => 'PHP, Laravel', 'projects' => [['title' => 'Proyek Admin']],
+        ])->assertRedirect('/builder/preview');
+        $this->get('/builder/preview')->assertOk()->assertSee('Karya Administrator')->assertSee('Proyek Admin');
+        $this->get('/builder/download')->assertOk()->assertSee('Karya Administrator')->assertSee('Proyek Admin');
+        foreach (['/builder/pdf', '/builder/download/pdf'] as $url) {
+            $response = $this->get($url)->assertOk()->assertHeader('Content-Type', 'application/pdf');
+            $this->assertStringStartsWith('%PDF-', $response->getContent());
+        }
+        $this->post('/builder/publish')->assertRedirect('/builder/preview');
+        $portfolio->refresh();
+        $this->assertNotNull($portfolio->completed_at);
+        $this->get('/p/'.$portfolio->published_token)->assertOk()->assertSee('Karya Administrator');
+        $this->post('/logout')->assertRedirect('/login');
+        $this->post('/login', ['email' => $admin->email, 'password' => 'admin123'])->assertRedirect('/admin');
+        $this->get('/builder/personal')->assertOk()->assertSee('Karya Administrator');
+        $this->post('/builder/new')->assertRedirect('/builder/template')
+            ->assertSessionHas('builder.draft', ['template' => 'minimalist']);
+        $this->assertSame(2, $admin->portfolios()->count());
+        $this->get('/builder/resume/'.$portfolio->id)->assertRedirect('/builder/preview')
+            ->assertSessionHas('builder.draft.personal.name', 'Karya Administrator');
+
+        foreach (['login', 'logout', 'builder.new', 'builder.step', 'builder.save', 'builder.resume',
+            'builder.download', 'builder.pdf', 'builder.download.pdf', 'builder.publish'] as $action) {
+            $this->assertDatabaseHas('user_activities', ['user_id' => $admin->id, 'action' => $action]);
+        }
+        $this->get('/admin')->assertOk()->assertSee('admin-portfolio@example.com')
+            ->assertViewHas('totals', ['users' => 1, 'portfolios' => 2, 'completed' => 1])
+            ->assertViewHas('users', fn ($users) => $users->contains('id', $admin->id))
+            ->assertViewHas('activities', fn ($activities) => $activities->contains(
+                fn ($activity) => $activity->user_id === $admin->id && $activity->action === 'builder.publish'
+            ));
+        foreach ([$admin->name, $admin->email, 'Karya Administrator', 'admin-portfolio@example.com'] as $term) {
+            $this->get('/admin?q='.urlencode($term))->assertOk()->assertSee('admin-portfolio@example.com');
+        }
+        $this->get('/admin/users/'.$admin->id)->assertOk()->assertSee('Universitas Admin')
+            ->assertSee('Studio Admin')->assertSee('Proyek Admin')->assertSee('Laravel')
+            ->assertSee('Memublikasikan portofolio')->assertDontSee($admin->password);
+    }
+
+    public function test_admin_builder_only_loads_and_updates_the_admins_own_drafts(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $other = User::factory()->create();
+        $private = $other->portfolios()->create(['content' => [
+            'personal' => ['name' => 'Draft Privat Pengguna', 'role' => 'Designer'],
+        ]]);
+        $this->actingAs($admin)->get('/builder/resume/'.$private->id)->assertNotFound();
+        $this->withSession(['builder.portfolio_id' => $private->id])->get('/builder/personal')
+            ->assertOk()->assertDontSee('Draft Privat Pengguna');
+        $this->post('/builder/personal', ['personal' => ['name' => 'Milik Admin', 'role' => 'Developer']])
+            ->assertRedirect('/builder/experience');
+        $this->assertSame('Draft Privat Pengguna', $private->fresh()->content['personal']['name']);
+        $own = $admin->portfolios()->sole();
+        $this->post('/logout');
+        $this->actingAs($other)->get('/builder/resume/'.$own->id)->assertNotFound();
+        $this->get('/builder/personal')->assertOk()->assertSee('Draft Privat Pengguna')->assertDontSee('Milik Admin');
     }
 
     public function test_drafts_survive_logout_email_fields_stay_separate_and_new_users_get_no_previous_data(): void
@@ -96,7 +173,7 @@ class AccountsAndAdminTest extends TestCase
             ->assertDontSee('other-contact@example.com')->assertDontSee($ayu->password);
     }
 
-    public function test_calendar_counts_use_unique_users_timezone_boundaries_and_exclude_admin(): void
+    public function test_calendar_counts_use_unique_users_timezone_boundaries_and_include_admin(): void
     {
         $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-16 12:00:00', 'Asia/Singapore'));
         $first = User::factory()->create();
@@ -108,17 +185,20 @@ class AccountsAndAdminTest extends TestCase
         // 23:59 on Sunday locally: month and year only, not the new week/day.
         $second->activities()->create(['action' => 'login', 'created_at' => '2026-11-15 15:59:00']);
         $admin->activities()->create(['action' => 'login', 'created_at' => now()]);
+        $admin->activities()->create(['action' => 'builder.new', 'created_at' => now()]);
         $this->actingAs($admin)->get('/admin')->assertOk()->assertViewHas('stats', [
-            'Hari ini' => 1, 'Minggu ini' => 1, 'Bulan ini' => 2, 'Tahun ini' => 2,
-        ])->assertViewHas('online', 1);
+            'Hari ini' => 2, 'Minggu ini' => 2, 'Bulan ini' => 3, 'Tahun ini' => 3,
+        ])->assertViewHas('online', 2)
+            ->assertViewHas('daily', fn ($daily) => $daily->last()['count'] === 2 && $daily[5]['count'] === 1);
         $this->travelBack();
     }
 
     public function test_heartbeat_is_rate_limited_and_does_not_duplicate_users(): void
     {
-        $user = User::factory()->create();
-        $this->actingAs($user)->post('/activity/heartbeat')->assertNoContent();
-        $this->post('/activity/heartbeat')->assertNoContent();
-        $this->assertSame(1, $user->activities()->count());
+        foreach ([User::factory()->create(), User::where('role', 'admin')->firstOrFail()] as $user) {
+            $this->actingAs($user)->post('/activity/heartbeat')->assertNoContent();
+            $this->post('/activity/heartbeat')->assertNoContent();
+            $this->assertSame(1, $user->activities()->count());
+        }
     }
 }
