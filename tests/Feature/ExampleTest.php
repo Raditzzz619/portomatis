@@ -14,6 +14,15 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertStatus(200)
+            ->assertSee('images/portomatis-logo.png')
+            ->assertSee('data-intro-loader', false)
+            ->assertSee('Menyiapkan Portomatis')
+            ->assertSee('js/intro-loader.js')
+            ->assertSee('hero-decorations', false)
+            ->assertSee('flying-envelope', false)
+            ->assertSee('hero-showcase', false)
+            ->assertSee('showcase-window', false)
+            ->assertDontSee('<span class="arrow">', false);
     }
 }

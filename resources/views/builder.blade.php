@@ -6,6 +6,7 @@
     <title>{{ $steps[$step] }} - Portomatis</title>
     <link rel="stylesheet" href="{{ asset('css/builder-flow.css') }}">
     <link rel="stylesheet" href="{{ asset('css/builder-refinements.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/builder-templates.css') }}">
     <link rel="stylesheet" href="{{ asset('css/domicile.css') }}">
     <link rel="stylesheet" href="{{ asset('css/monochrome.css') }}?v={{ filemtime(public_path('css/monochrome.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/account.css') }}?v={{ filemtime(public_path('css/account.css')) }}">
@@ -15,7 +16,7 @@
 <body>
 <a class="skip-link" href="#form-content">Langsung ke konten</a>
 <header class="topbar">
-    <a href="{{ url('/') }}" class="brand"><span class="brand-icon" aria-hidden="true">P</span>Portomatis</a>
+    <a href="{{ url('/') }}" class="brand"><img class="brand-icon" src="{{ asset('images/portomatis-logo.png') }}" alt="">Portomatis</a>
     @include('partials.account-nav')
 </header>
 <div class="builder-shell">
@@ -39,7 +40,7 @@
             <span data-progress-bar></span>
         </div>
         <div class="step-carousel">
-            <button class="step-arrow" type="button" data-carousel-prev aria-label="Kembali ke langkah sebelumnya" disabled>
+            <button class="step-arrow" type="button" data-carousel-prev aria-label="Kembali ke langkah sebelumnya" @if($step === 'template') hidden @endif disabled>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
             </button>
             <div class="step-panels" data-step-viewport>
@@ -54,7 +55,7 @@
                                         <span class="eyebrow">PRATINJAU PORTOFOLIO</span>
                                         <h2>Pratinjau siap setelah info pribadi diisi.</h2>
                                         <p>Lengkapi nama dan profesi Anda untuk melihat, mengunduh, atau memublikasikan portofolio.</p>
-                                        <button class="button primary" type="button" data-go-to-personal>Isi info pribadi &rarr;</button>
+                                        <button class="button primary" type="button" data-go-to-personal>Isi info pribadi</button>
                                     </section>
                                 @endif
                             @else
@@ -71,7 +72,7 @@
                     @endforeach
                 </div>
             </div>
-            <button class="step-arrow" type="button" data-carousel-next aria-label="Lanjut ke langkah berikutnya">
+            <button class="step-arrow" type="button" data-carousel-next aria-label="Lanjut ke langkah berikutnya" @if($step === 'template') hidden @endif>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
             </button>
         </div>

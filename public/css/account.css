@@ -16,3 +16,12 @@
 @media(prefers-reduced-motion:reduce){.template-use{transition:none}}
 @media(max-width:850px){.auth-layout{gap:30px;grid-template-columns:1fr 1fr}.auth-card{padding:24px}.account-name{display:none}.insight-grid{grid-template-columns:1fr}.stats-grid{gap:10px}.stat{padding:18px}.account-header{padding:18px 24px}.auth-intro h1{font-size:36px}}
 @media(max-width:620px){.account-header{align-items:flex-start;flex-wrap:wrap;gap:16px}.account-nav{gap:16px;font-size:13px}.account-main{padding:30px 16px 45px}.account-brand{font-size:19px}.auth-layout{display:flex;flex-direction:column;gap:25px;margin-top:0}.auth-intro{width:100%}.auth-intro h1{font-size:34px;letter-spacing:-1.3px;margin:14px 0}.auth-feature{display:none}.auth-intro>p{font-size:15px;margin-bottom:0}.auth-card{width:100%;padding:24px}.account-main h1{font-size:32px}.admin-heading{align-items:flex-start;flex-direction:column;gap:18px}.admin-summary{gap:12px 20px}.stats-grid{grid-template-columns:1fr 1fr}.stat>strong{font-size:36px}.account-card{padding:20px;border-radius:13px}.section-heading{flex-wrap:wrap;gap:6px}.admin-search{flex-wrap:wrap}.admin-search input{flex-basis:100%}.daily-chart{gap:8px;padding:15px 0 0}.chart-track{height:80px}.detail-grid{grid-template-columns:1fr;gap:16px}.activity-row{flex-direction:column;gap:5px}.insight-card{padding:20px}.score-header{gap:16px}.score-ring{width:85px;height:85px}.score-header h3{font-size:18px}.saved-drafts li{flex-direction:column;gap:3px}.topbar .account-nav{width:100%;margin:0}.topbar{flex-wrap:wrap!important;height:auto!important;gap:14px!important;padding-top:16px!important;padding-bottom:16px!important}.template-use{opacity:1;transform:none}.insight-grid{grid-template-columns:minmax(0,1fr)}}
+
+.portfolio-form{display:grid;gap:14px;max-width:760px}
+.portfolio-form label{font-weight:650}
+.portfolio-form input,.portfolio-form textarea{width:100%;min-width:0;border:1px solid #cdd5db;border-radius:9px;background:#fff;padding:12px 14px;color:var(--account-ink)}
+.portfolio-form textarea{min-height:150px;resize:vertical}
+.portfolio-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px}
+.portfolio-actions form{margin:0}
+.account-button.danger{background:#fff;color:#8c3030;border-color:#efc8c8}
+.account-button.danger:hover{background:#fff4f3}

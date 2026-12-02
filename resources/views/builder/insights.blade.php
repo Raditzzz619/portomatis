@@ -18,7 +18,7 @@
             @if($assessment['suggestions'])<ol class="improvement-list">@foreach(array_slice($assessment['suggestions'], 0, 5) as $suggestion)<li>{{ $suggestion }}</li>@endforeach</ol>
             @if(count($assessment['suggestions']) > 5)<details class="assessment-details"><summary>{{ count($assessment['suggestions']) - 5 }} saran lainnya</summary><ol class="improvement-list" start="6">@foreach(array_slice($assessment['suggestions'], 5) as $suggestion)<li>{{ $suggestion }}</li>@endforeach</ol></details>@endif
             @else<p>Semua kriteria kelengkapan sudah terpenuhi. Periksa kembali ejaan, akses tautan, dan kesesuaian isi dengan posisi yang Anda tuju.</p>@endif
-            <a class="button secondary" data-builder-step="personal" href="{{ route('builder.step', 'personal') }}">Perbaiki data &rarr;</a>
+            <a class="button secondary" data-builder-step="personal" href="{{ route('builder.step', 'personal') }}">Perbaiki data</a>
         </article>
         <article class="insight-card"><span class="eyebrow">BERDASARKAN BUKTI TERTULIS</span><h3>Analisis kompetensi</h3>
             <p class="analysis-note">Pencocokan kata kunci membaca keahlian, pengalaman, dan proyek. Jumlah sumber menunjukkan dukungan data yang Anda isi.</p>

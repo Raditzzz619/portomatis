@@ -33,9 +33,27 @@ class BuilderFlowTest extends TestCase
             ->assertSee('data-current-step="experience"', false)->assertDontSee('Selesai mengisi');
     }
 
+    public function test_selected_template_uses_its_own_personal_fields_and_saves_them(): void
+    {
+        $this->post('/builder/template', ['template' => 'graphic'])
+            ->assertRedirect('/builder/personal');
+        $this->get('/builder/personal')->assertOk()
+            ->assertSee('name="personal[details][process]"', false)
+            ->assertDontSee('name="personal[details][project_types]"', false);
+        $this->post('/builder/personal', ['personal' => [
+            'name' => 'Ayu',
+            'role' => 'Creative Designer',
+            'details' => ['philosophy' => 'Desain yang terarah.', 'process' => 'Riset, konsep, eksekusi.'],
+        ]])->assertRedirect('/builder/experience')
+            ->assertSessionHas('builder.draft.personal.details.process', 'Riset, konsep, eksekusi.');
+    }
+
     public function test_builder_loads_every_form_section_in_one_swipeable_page(): void
     {
-        $this->get('/builder/template')->assertOk()
+        $response = $this->get('/builder/template')->assertOk();
+        $response
+            ->assertSee('images/portomatis-logo.png')
+            ->assertDontSee('&rarr;', false)
             ->assertSee('data-step-panel="template"', false)
             ->assertSee('data-step-panel="personal"', false)
             ->assertSee('data-step-panel="experience"', false)
@@ -50,6 +68,8 @@ class BuilderFlowTest extends TestCase
             ->assertDontSee('data-step-next', false)
             ->assertDontSee('data-step-back', false)
             ->assertSee('class="template-use"', false)->assertSee('Lanjutkan');
+        $this->assertMatchesRegularExpression('/<button\b(?=[^>]*\bdata-carousel-prev\b)(?=[^>]*\shidden(?:\s|>))[^>]*>/', $response->getContent());
+        $this->assertMatchesRegularExpression('/<button\b(?=[^>]*\bdata-carousel-next\b)(?=[^>]*\shidden(?:\s|>))[^>]*>/', $response->getContent());
     }
 
     public function test_preview_provides_website_and_pdf_formats_with_separate_downloads(): void

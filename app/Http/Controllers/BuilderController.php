@@ -13,15 +13,129 @@ use Illuminate\Validation\Rule;
 class BuilderController extends Controller
 {
     public const TEMPLATES = [
-        'web' => ['name' => 'Web Developer', 'description' => 'Nuansa terminal gelap dengan aksen biru dan proyek dalam kartu rapi.', 'category' => 'Web & full-stack', 'headline' => 'Build. Ship. Repeat.'],
-        'android' => ['name' => 'Android Developer', 'description' => 'Hijau segar, sudut membulat, dan kartu proyek bergaya aplikasi.', 'category' => 'Android & mobile', 'headline' => 'Aplikasi kecil. Dampak besar.'],
-        'graphic' => ['name' => 'Graphic Designer', 'description' => 'Warna berani, tipografi besar, dan susunan karya yang ekspresif.', 'category' => 'Desain grafis & branding', 'headline' => 'Visual yang bercerita.'],
-        'product' => ['name' => 'UI/UX Designer', 'description' => 'Lavender lembut dengan ruang lega untuk cerita dan studi kasus.', 'category' => 'UI/UX & product design', 'headline' => 'Dirancang untuk manusia.'],
-        'photography' => ['name' => 'Photographer', 'description' => 'Monokrom editorial dengan tipografi serif dan kartu karya lebar.', 'category' => 'Fotografi & visual', 'headline' => 'Menangkap setiap cerita.'],
-        'data' => ['name' => 'Data Analyst', 'description' => 'Biru profesional dengan grid terstruktur dan detail bergaya dashboard.', 'category' => 'Data & analytics', 'headline' => 'Data menjadi insight.'],
-        'minimalist' => ['name' => 'Minimalist', 'description' => 'Bersih, sederhana, dan elegan untuk berbagai bidang.', 'category' => 'Serbaguna', 'headline' => 'Ide besar. Karya bermakna.'],
-        'modern' => ['name' => 'Modern', 'description' => 'Ekspresif dengan aksen hangat dan tipografi klasik.', 'category' => 'Serbaguna', 'headline' => 'Cerita di balik karya.'],
-        'tech' => ['name' => 'Tech', 'description' => 'Tajam dengan nuansa gelap dan aksen mint.', 'category' => 'Serbaguna', 'headline' => 'Membangun masa depan.'],
+        'graphic' => [
+            'name' => 'Creative Designer', 'description' => 'Editorial terracotta dan krem untuk filosofi, proses kreatif, serta karya desain.',
+            'category' => 'Desain & branding', 'headline' => 'Visual yang punya cerita.',
+            'role_label' => 'Bidang kreatif', 'role_placeholder' => 'Contoh: Brand & Visual Designer',
+            'details_heading' => 'Arah kreatif', 'project_heading' => 'Selected Creative Work',
+            'project_label' => 'Karya desain', 'experience_heading' => 'Pengalaman kreatif',
+            'education_heading' => 'Pendidikan desain', 'skills_heading' => 'Keahlian desain',
+            'project_prompt' => 'Jelaskan brief, konsep visual, proses eksplorasi, dan hasil desain.',
+            'details' => [
+                'philosophy' => ['label' => 'Filosofi desain', 'placeholder' => 'Prinsip yang mendasari keputusan visual Anda...', 'multiline' => true],
+                'process' => ['label' => 'Proses kreatif', 'placeholder' => 'Contoh: riset, eksplorasi, prototipe, penyempurnaan'],
+            ],
+        ],
+        'product' => [
+            'name' => 'Social Media Manager', 'description' => 'Editorial terang untuk layanan sosial media, kanal, dan studi kasus kampanye.',
+            'category' => 'Social media & campaign', 'headline' => 'Cerita brand, jadi percakapan.',
+            'role_label' => 'Spesialisasi', 'role_placeholder' => 'Contoh: Social Media Manager',
+            'details_heading' => 'Profil & jangkauan', 'project_heading' => 'Kampanye & case study',
+            'project_label' => 'Kampanye / studi kasus', 'experience_heading' => 'Pengalaman mengelola brand',
+            'education_heading' => 'Pendidikan & sertifikasi', 'skills_heading' => 'Layanan & keahlian',
+            'project_prompt' => 'Ceritakan tujuan brand, strategi konten, platform, kontribusi Anda, dan hasil kampanye.',
+            'details' => [
+                'platforms' => ['label' => 'Platform utama', 'placeholder' => 'Contoh: Instagram, TikTok, LinkedIn'],
+                'audience' => ['label' => 'Audiens / industri', 'placeholder' => 'Contoh: lifestyle, UMKM, beauty'],
+                'growth' => ['label' => 'Sorotan hasil', 'placeholder' => 'Contoh: engagement naik 35% dalam 3 bulan'],
+            ],
+        ],
+        'data' => [
+            'name' => 'Social Media Manager — Dark Studio', 'description' => 'Nuansa gelap untuk strategi konten, performa kampanye, dan rate card.',
+            'category' => 'Campaign & analytics', 'headline' => 'Strategi yang terlihat hasilnya.',
+            'role_label' => 'Peran social media', 'role_placeholder' => 'Contoh: Social Media Strategist',
+            'details_heading' => 'Layanan & performa', 'project_heading' => 'Campaign showcase',
+            'project_label' => 'Kampanye / hasil', 'experience_heading' => 'Klien & pengalaman',
+            'education_heading' => 'Kualifikasi', 'skills_heading' => 'Layanan social media',
+            'project_prompt' => 'Tampilkan tantangan kampanye, strategi, metrik performa, dan dampaknya.',
+            'details' => [
+                'services' => ['label' => 'Layanan utama', 'placeholder' => 'Contoh: strategi konten, iklan, community management'],
+                'metrics' => ['label' => 'Metrik unggulan', 'placeholder' => 'Contoh: 2,4 juta reach, 18% pertumbuhan audiens'],
+                'rate_card' => ['label' => 'Paket / rate card', 'placeholder' => 'Contoh: strategi bulanan, produksi konten'],
+            ],
+        ],
+        'modern' => [
+            'name' => 'Creative Strategist', 'description' => 'Portfolio merah dan beige untuk filosofi, perjalanan, dan proyek pilihan.',
+            'category' => 'Strategi & direction', 'headline' => 'Ide kuat. Dampak nyata.',
+            'role_label' => 'Peran kreatif', 'role_placeholder' => 'Contoh: Creative Strategist',
+            'details_heading' => 'Cerita & pendekatan', 'project_heading' => 'Proyek pilihan',
+            'project_label' => 'Proyek kreatif', 'experience_heading' => 'Perjalanan profesional',
+            'education_heading' => 'Pendidikan & pelatihan', 'skills_heading' => 'Kompetensi utama',
+            'project_prompt' => 'Jelaskan ide, pendekatan kreatif, kolaborasi, dan perubahan yang dihasilkan.',
+            'details' => [
+                'philosophy' => ['label' => 'Filosofi / pendekatan', 'placeholder' => 'Cara Anda mengubah ide menjadi pengalaman...', 'multiline' => true],
+                'goals' => ['label' => 'Tujuan berikutnya', 'placeholder' => 'Jenis tantangan atau kolaborasi yang ingin Anda capai...', 'multiline' => true],
+            ],
+        ],
+        'web' => [
+            'name' => 'Web Developer', 'description' => 'Portfolio developer gelap dengan teknologi, statistik, dan proyek digital.',
+            'category' => 'Web & software', 'headline' => 'Membangun produk digital.',
+            'role_label' => 'Peran teknologi', 'role_placeholder' => 'Contoh: Full-stack Web Developer',
+            'details_heading' => 'Teknologi & dampak', 'project_heading' => 'Featured projects',
+            'project_label' => 'Website / aplikasi', 'experience_heading' => 'Pengalaman engineering',
+            'education_heading' => 'Pendidikan teknologi', 'skills_heading' => 'Tech stack',
+            'project_prompt' => 'Sebutkan masalah yang diselesaikan, stack, peran Anda, dan hasil implementasi.',
+            'details' => [
+                'stack' => ['label' => 'Teknologi utama', 'placeholder' => 'Contoh: Laravel, React, PostgreSQL, AWS'],
+                'experience_years' => ['label' => 'Lama pengalaman', 'placeholder' => 'Contoh: 4+ tahun'],
+                'impact' => ['label' => 'Sorotan kontribusi', 'placeholder' => 'Contoh: 50+ proyek, waktu muat 2x lebih cepat'],
+            ],
+        ],
+        'photography' => [
+            'name' => 'Graphic Designer — Gold CV', 'description' => 'Gaya resume interaktif dengan profil, spesialisasi, pengalaman, dan karya.',
+            'category' => 'Resume visual', 'headline' => 'Desain dengan tujuan.',
+            'role_label' => 'Profesi / spesialisasi', 'role_placeholder' => 'Contoh: Graphic Designer & Illustrator',
+            'details_heading' => 'Ringkasan profesional', 'project_heading' => 'Portfolio karya',
+            'project_label' => 'Karya / spesialisasi', 'experience_heading' => 'Riwayat kerja',
+            'education_heading' => 'Pendidikan & sertifikasi', 'skills_heading' => 'Software & keahlian',
+            'project_prompt' => 'Jelaskan jenis karya, medium, kebutuhan klien, dan kontribusi Anda.',
+            'details' => [
+                'specialties' => ['label' => 'Spesialisasi', 'placeholder' => 'Contoh: branding, editorial, ilustrasi'],
+                'experience_years' => ['label' => 'Pengalaman', 'placeholder' => 'Contoh: 8 tahun'],
+                'clients' => ['label' => 'Klien / pencapaian', 'placeholder' => 'Contoh: 40+ klien, 120 proyek selesai'],
+            ],
+        ],
+        'android' => [
+            'name' => 'Creative Portfolio — Olive', 'description' => 'Presentasi kreatif bernuansa olive untuk intro, keahlian personal, dan proyek.',
+            'category' => 'Creative presentation', 'headline' => 'Karya dengan karakter.',
+            'role_label' => 'Peran kreatif', 'role_placeholder' => 'Contoh: Creative Designer',
+            'details_heading' => 'Tentang pendekatan saya', 'project_heading' => 'Selected projects',
+            'project_label' => 'Proyek pilihan', 'experience_heading' => 'Pengalaman',
+            'education_heading' => 'Pendidikan', 'skills_heading' => 'Keahlian personal',
+            'project_prompt' => 'Ceritakan ide, proses, kolaborasi, dan detail yang membuat karya ini khas.',
+            'details' => [
+                'introduction' => ['label' => 'Perkenalan singkat', 'placeholder' => 'Ceritakan cara Anda melihat dan mengerjakan karya...', 'multiline' => true],
+                'strengths' => ['label' => 'Kekuatan utama', 'placeholder' => 'Contoh: storytelling, art direction, kolaborasi'],
+            ],
+        ],
+        'tech' => [
+            'name' => 'Designer CV — Yellow Accent', 'description' => 'Resume dua kolom dengan ringkasan, software, pendidikan, dan pengalaman.',
+            'category' => 'CV & resume kreatif', 'headline' => 'Keahlian. Pengalaman. Karya.',
+            'role_label' => 'Profesi', 'role_placeholder' => 'Contoh: Graphic Designer',
+            'details_heading' => 'Ringkasan & referensi', 'project_heading' => 'Portfolio',
+            'project_label' => 'Proyek / karya', 'experience_heading' => 'Pengalaman kerja',
+            'education_heading' => 'Pendidikan', 'skills_heading' => 'Software & tools',
+            'project_prompt' => 'Ringkas jenis proyek, tanggung jawab, software, dan hasil pekerjaan Anda.',
+            'details' => [
+                'software' => ['label' => 'Software yang dikuasai', 'placeholder' => 'Contoh: Photoshop, Illustrator, InDesign'],
+                'expertise' => ['label' => 'Keahlian utama', 'placeholder' => 'Contoh: layout, branding, digital design'],
+                'references' => ['label' => 'Referensi profesional', 'placeholder' => 'Nama dan peran pemberi referensi (opsional)'],
+            ],
+        ],
+        'minimalist' => [
+            'name' => 'Architecture Portfolio', 'description' => 'Portfolio arsitektur monokrom untuk filosofi ruang, proyek, dan visi desain.',
+            'category' => 'Arsitektur & ruang', 'headline' => 'Ruang yang punya makna.',
+            'role_label' => 'Profesi arsitektur', 'role_placeholder' => 'Contoh: Architect / Interior Designer',
+            'details_heading' => 'Filosofi & visi desain', 'project_heading' => 'Selected architecture projects',
+            'project_label' => 'Proyek arsitektur', 'experience_heading' => 'Pengalaman profesional',
+            'education_heading' => 'Pendidikan arsitektur', 'skills_heading' => 'Bidang & perangkat',
+            'project_prompt' => 'Jelaskan tapak, kebutuhan, konsep ruang, material, peran, dan hasil rancangan.',
+            'details' => [
+                'philosophy' => ['label' => 'Filosofi desain', 'placeholder' => 'Prinsip ruang, material, atau keberlanjutan yang Anda pegang...', 'multiline' => true],
+                'project_types' => ['label' => 'Tipologi proyek', 'placeholder' => 'Contoh: hunian, komersial, hospitality, interior'],
+                'vision' => ['label' => 'Visi ke depan', 'placeholder' => 'Jenis ruang atau tantangan yang ingin Anda rancang...', 'multiline' => true],
+            ],
+        ],
     ];
 
     public const STEPS = [
@@ -76,12 +190,14 @@ class BuilderController extends Controller
         abort_unless(in_array($step, ['template', 'personal', 'experience', 'projects'], true), 404);
         $this->restore($request);
         $url = ['nullable', 'url:http,https', 'max:2048'];
+        $template = $request->session()->get('builder.draft.template', 'minimalist');
+        $detailKeys = array_keys(self::TEMPLATES[$template]['details']);
         $rules = match ($step) {
             'template' => ['template' => ['required', Rule::in(array_keys(self::TEMPLATES))]],
             'personal' => [
                 'profile_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
                 'remove_photo' => 'sometimes|boolean',
-                'personal' => 'required|array:name,role,bio,email,phone,location,website,linkedin',
+                'personal' => 'required|array:name,role,bio,email,phone,location,website,linkedin,details',
                 'personal.name' => 'required|string|max:100',
                 'personal.role' => 'required|string|max:120',
                 'personal.bio' => 'nullable|string|max:2000',
@@ -90,6 +206,8 @@ class BuilderController extends Controller
                 'personal.location' => 'nullable|string|max:120',
                 'personal.website' => $url,
                 'personal.linkedin' => $url,
+                'personal.details' => ['nullable', 'array:'.implode(',', $detailKeys)],
+                'personal.details.*' => 'nullable|string|max:500',
             ],
             'experience' => [
                 'education' => 'sometimes|array|max:20',

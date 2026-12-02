@@ -1,6 +1,7 @@
 @php
     $personal = $draft['personal'] ?? [];
-    $accents = ['web' => '#1d4ed8', 'android' => '#166534', 'graphic' => '#be123c', 'product' => '#6d28d9', 'photography' => '#292524', 'data' => '#1e40af', 'minimalist' => '#334155', 'modern' => '#9a3412', 'tech' => '#047857'];
+    $template = \App\Http\Controllers\BuilderController::TEMPLATES[$draft['template'] ?? 'minimalist'];
+    $accents = ['graphic' => '#c84626', 'product' => '#1c3153', 'data' => '#b77f63', 'modern' => '#a71724', 'web' => '#6c5ce7', 'photography' => '#e5ad1a', 'android' => '#56613e', 'tech' => '#e3b51f', 'minimalist' => '#292929'];
     $accent = $accents[$draft['template'] ?? 'minimalist'] ?? $accents['minimalist'];
     $website = $safeUrl($personal['website'] ?? null);
     $linkedin = $safeUrl($personal['linkedin'] ?? null);
@@ -39,6 +40,7 @@
         <div @class(['with-photo' => $photo])>
             <h1>{{ $personal['name'] ?? '' }}</h1>
             <p class="role">{{ $personal['role'] ?? '' }}</p>
+            <p class="meta">{{ $template['category'] }}</p>
             @if(!empty($personal['location']))<p class="contact">Domisili: {{ $personal['location'] }}</p>@endif
             @if(!empty($personal['email']))<p class="contact">Email: {{ $personal['email'] }}</p>@endif
             @if(!empty($personal['phone']))<p class="contact">Telepon: {{ $personal['phone'] }}</p>@endif
@@ -53,8 +55,15 @@
         <p>{{ $personal['bio'] }}</p>
     @endif
 
+    @if(collect($template['details'])->contains(fn ($detail, $key) => !empty($personal['details'][$key])))
+        <h2>{{ $template['details_heading'] }}</h2>
+        @foreach($template['details'] as $key => $detail)
+            @if(!empty($personal['details'][$key]))<p><strong>{{ $detail['label'] }}:</strong> {{ $personal['details'][$key] }}</p>@endif
+        @endforeach
+    @endif
+
     @if(!empty($draft['experience']))
-        <h2>Pengalaman</h2>
+        <h2>{{ $template['experience_heading'] }}</h2>
         @foreach($draft['experience'] as $experience)
             <div class="entry">
                 <h3>{{ $experience['role'] ?? '' }}@if(!empty($experience['role']) && !empty($experience['company'])) &middot; @endif{{ $experience['company'] ?? '' }}</h3>
@@ -65,7 +74,7 @@
     @endif
 
     @if(!empty($draft['education']))
-        <h2>Pendidikan</h2>
+        <h2>{{ $template['education_heading'] }}</h2>
         @foreach($draft['education'] as $education)
             <div class="entry">
                 <h3>{{ $education['school'] ?? '' }}</h3>
@@ -76,12 +85,12 @@
     @endif
 
     @if(!empty($draft['skills']))
-        <h2>Keahlian</h2>
+        <h2>{{ $template['skills_heading'] }}</h2>
         <p class="skills">{{ implode('  ·  ', $draft['skills']) }}</p>
     @endif
 
     @if(!empty($draft['projects']))
-        <h2>Proyek pilihan</h2>
+        <h2>{{ $template['project_heading'] }}</h2>
         @foreach($draft['projects'] as $project)
             <div class="entry">
                 <h3>{{ $project['title'] ?? '' }}</h3>

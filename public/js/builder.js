@@ -235,15 +235,24 @@ document.addEventListener('DOMContentLoaded', () => {
         dirty = false;
         return response;
     };
-    const updatePreview = async url => {
+    const updatePanels = async (url, refreshForms = false) => {
         const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin', headers: { Accept: 'text/html' } });
         if (!response.ok) throw new Error('Pratinjau belum berhasil diperbarui. Silakan coba lagi.');
         const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-        const preview = page.querySelector('[data-step-panel="preview"]');
-        const currentPreview = main.querySelector('[data-step-panel="preview"]');
-        if (!preview || !currentPreview) throw new Error('Pratinjau belum berhasil diperbarui. Silakan coba lagi.');
-        currentPreview.replaceChildren(...Array.from(preview.childNodes, node => document.importNode(node, true)));
-        initializePreview();
+        const panelNames = refreshForms ? ['personal', 'experience', 'projects', 'preview'] : ['preview'];
+        const panels = panelNames.map(name => ({
+            source: page.querySelector(`[data-step-panel="${name}"]`),
+            current: main.querySelector(`[data-step-panel="${name}"]`),
+        }));
+        if (panels.some(({ source, current }) => !source || !current)) {
+            throw new Error('Form belum berhasil diperbarui. Silakan coba lagi.');
+        }
+        if (refreshForms) disposePhoto();
+        panels.forEach(({ source, current }) => {
+            current.replaceChildren(...Array.from(source.childNodes, node => document.importNode(node, true)));
+        });
+        if (refreshForms) initializeStep();
+        else initializePreview();
     };
     const activateStep = async (step, { pushHistory = true, focus = true } = {}) => {
         if (!stepOrder.includes(step)) return;
@@ -272,8 +281,12 @@ document.addEventListener('DOMContentLoaded', () => {
         main.querySelector('[data-step-count]').textContent = `LANGKAH ${nextIndex + 1} DARI ${stepOrder.length}`;
         main.querySelector('[data-step-description]').textContent = descriptions[step];
         main.querySelector('[data-progress-bar]').style.width = `${((nextIndex + 1) / stepOrder.length) * 100}%`;
-        main.querySelector('[data-carousel-prev]').disabled = nextIndex === 0;
-        main.querySelector('[data-carousel-next]').disabled = nextIndex === stepOrder.length - 1;
+        const previousArrow = main.querySelector('[data-carousel-prev]');
+        const nextArrow = main.querySelector('[data-carousel-next]');
+        previousArrow.disabled = nextIndex === 0;
+        nextArrow.disabled = nextIndex === stepOrder.length - 1;
+        previousArrow.hidden = step === 'template';
+        nextArrow.hidden = step === 'template';
         if (step === 'template' && templateChosen) main.classList.add('template-chosen');
         document.title = `${nextPanel.dataset.stepLabel} - Portomatis`;
         if (pushHistory && step !== main.dataset.historyStep) history.pushState({ builder: true, step }, '', location.href);
@@ -304,8 +317,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 const nextStep = new URL(response.url).pathname.split('/').pop();
                 if (stepOrder.includes(nextStep)) step = nextStep;
             }
-            if (response && (step === 'preview' || activeForm?.dataset.formStep === 'template')) {
-                await updatePreview(response.url);
+            if (response && activeForm?.dataset.formStep === 'template') {
+                await updatePanels(response.url, true);
+            } else if (response && step === 'preview') {
+                await updatePanels(response.url);
             }
             await activateStep(step || main.dataset.currentStep);
         } catch (error) {
