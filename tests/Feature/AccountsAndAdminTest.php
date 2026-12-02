@@ -54,7 +54,6 @@ class AccountsAndAdminTest extends TestCase
         $this->assertDatabaseCount('users', 1);
     }
 
-<<<<<<< HEAD
     public function test_admin_can_create_export_publish_and_resume_portfolios_with_data_and_activity_in_the_dashboard(): void
     {
         $admin = User::where('role', 'admin')->firstOrFail();
@@ -129,7 +128,8 @@ class AccountsAndAdminTest extends TestCase
         $this->post('/logout');
         $this->actingAs($other)->get('/builder/resume/'.$own->id)->assertNotFound();
         $this->get('/builder/personal')->assertOk()->assertSee('Draft Privat Pengguna')->assertDontSee('Milik Admin');
-=======
+    }
+
     public function test_portfolio_management_pages_use_the_responsive_account_layout(): void
     {
         $admin = User::where('role', 'admin')->firstOrFail();
@@ -142,7 +142,6 @@ class AccountsAndAdminTest extends TestCase
                 ->assertSee('css/account.css')
                 ->assertSee('class="account-main"', false);
         }
->>>>>>> c1bf5090f7d11792e98e10249e1da89f3767947e
     }
 
     public function test_drafts_survive_logout_email_fields_stay_separate_and_new_users_get_no_previous_data(): void
