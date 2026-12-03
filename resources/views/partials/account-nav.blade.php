@@ -2,6 +2,7 @@
     @auth
         @if(auth()->user()->role === 'admin')
             <a href="{{ route('admin.index') }}">Dashboard admin</a>
+            <a href="{{ route('portfolio.index') }}">Daftar Portofolio</a>
         @endif
         <a href="{{ route('builder') }}">Portofolio saya</a>
         <span class="account-name">{{ auth()->user()->name }}</span>

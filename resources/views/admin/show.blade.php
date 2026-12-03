@@ -10,7 +10,7 @@
 @forelse($portfolios as $portfolio)
 @php($data = $portfolio->content)
 @php($personal = $data['personal'] ?? [])
-<section class="account-card portfolio-detail"><div class="section-heading"><div><span class="account-eyebrow">PORTOFOLIO #{{ $portfolio->id }}</span><h2>{{ $personal['name'] ?? 'Draft tanpa nama' }}</h2></div><span class="status-badge">{{ $portfolio->completed_at ? 'Sudah mencapai pratinjau' : 'Draft' }}</span></div>
+<section id="portfolio-{{ $portfolio->id }}" class="account-card portfolio-detail"><div class="section-heading"><div><span class="account-eyebrow">PORTOFOLIO #{{ $portfolio->id }}</span><h2>{{ $personal['name'] ?? 'Draft tanpa nama' }}</h2></div><span class="status-badge">{{ $portfolio->completed_at ? 'Sudah mencapai pratinjau' : 'Draft' }}</span></div>
 <p class="account-muted">Diperbarui {{ $portfolio->updated_at->timezone($timezone)->format('d/m/Y H:i') }} · Template {{ \App\Http\Controllers\BuilderController::TEMPLATES[$data['template'] ?? 'minimalist']['name'] ?? 'Minimalist' }}</p>
 @if(!empty($personal['photo']))<img class="admin-photo" src="{{ $personal['photo'] }}" alt="Foto portofolio {{ $personal['name'] ?? '' }}">@endif
 <dl class="detail-grid">@foreach(['name' => 'Nama portofolio', 'role' => 'Profesi', 'email' => 'Email portofolio', 'phone' => 'Telepon', 'location' => 'Domisili', 'website' => 'Website', 'linkedin' => 'LinkedIn', 'bio' => 'Tentang diri'] as $field => $label)<div><dt>{{ $label }}</dt><dd>{{ $personal[$field] ?? 'Belum diisi' }}</dd></div>@endforeach</dl>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BuilderPortfolio;
+use App\Models\Portfolio;
 use App\Models\User;
 use App\Models\UserActivity;
 use App\Services\PortfolioInsights;
@@ -48,7 +49,7 @@ class AdminController extends Controller
             });
         }
         $users = $query->latest()->paginate(12)->withQueryString();
-        $totals = ['users' => User::count(), 'portfolios' => BuilderPortfolio::count(),
+        $totals = ['users' => User::count(), 'portfolios' => BuilderPortfolio::count() + Portfolio::count(),
             'completed' => BuilderPortfolio::whereNotNull('completed_at')->count()];
         $activities = UserActivity::with('user')->has('user')
             ->where('action', '!=', 'heartbeat')->latest('id')->limit(12)->get();
