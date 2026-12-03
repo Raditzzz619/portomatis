@@ -34,7 +34,7 @@
         </div>
         @if(session('notice'))<div class="notice" role="status">{{ session('notice') }}</div>@endif
         @if($savedPortfolios->isNotEmpty())
-        <details class="saved-drafts"><summary>Portofolio tersimpan ({{ $savedPortfolios->count() }})</summary><ul>@foreach($savedPortfolios as $saved)<li><a href="{{ route('builder.resume', $saved->id) }}">{{ $saved->content['personal']['name'] ?? 'Draft tanpa nama' }} · #{{ $saved->id }}</a><small>Diperbarui {{ $saved->updated_at->timezone(config('app.analytics_timezone'))->format('d/m/Y H:i') }}</small></li>@endforeach</ul></details>
+        <details class="saved-drafts"><summary>Portofolio tersimpan ({{ $savedPortfolios->count() }})</summary><ul>@foreach($savedPortfolios as $saved)<li><a href="{{ route('builder.resume', $saved->id) }}">{{ $saved->name ?? 'Draft tanpa nama' }} · #{{ $saved->id }}</a><small>Diperbarui {{ $saved->updated_at->timezone(config('app.analytics_timezone'))->format('d/m/Y H:i') }}</small></li>@endforeach</ul></details>
         @endif
         <div class="step-progress" aria-label="Progres pengisian">
             <span data-progress-bar></span>

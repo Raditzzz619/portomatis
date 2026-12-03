@@ -181,7 +181,10 @@ class BuilderController extends Controller
             'draft' => $draft,
             'shareUrl' => $request->session()->get('builder.share_url'),
             'insights' => app(PortfolioInsights::class)->analyze($draft),
-            'savedPortfolios' => $request->user()->portfolios()->latest('updated_at')->latest('id')->get(['id', 'content', 'updated_at']),
+            // MySQL can carry the full JSON into filesort even when selecting a name from it.
+            'savedPortfolios' => $request->user()->portfolios()
+                ->get(['id', 'content->personal->name as name', 'updated_at'])
+                ->sortBy([['updated_at', 'desc'], ['id', 'desc']])->values(),
         ])->header('Cache-Control', 'private, no-store');
     }
 
@@ -360,7 +363,9 @@ class BuilderController extends Controller
     private function restore(Request $request): void
     {
         if (!$request->session()->has('builder.draft')) {
-            $record = $request->user()->portfolios()->latest('updated_at')->latest('id')->first();
+            // Sort only IDs, then fetch the full draft without sorting its content.
+            $id = $request->user()->portfolios()->latest('updated_at')->latest('id')->value('id');
+            $record = $id ? $request->user()->portfolios()->find($id) : null;
             if ($record) {
                 $this->loadRecord($request, $record);
             }
